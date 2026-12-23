@@ -1,0 +1,29 @@
+body {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background: #16213a;
+    color: white;
+    font-family: Verdana, sans-serif;
+    font-size: 18px;
+}
+
+h1 {
+    margin: 0;
+    color: #ffd24a;
+    font-size: 48px;
+}
+
+a {
+    display: block;
+    padding: 18px 20px;
+    background: white;
+    color: #16213a;
+    font-weight: bold;
+    text-decoration: none;
+    border-left: 10px solid #ffd24a;
+}
+
+a:hover {
+    background: #ffd24a;
+}
