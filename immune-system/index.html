@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Immune System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style type="text/tailwindcss">
+@import "tailwindcss";
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-heading: "Inter Tight", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+<div id="root"><p style="padding:40px">Loading the demo...</p></div>
+<script>
+// Loads the Base44 source files in this folder and runs them in the browser.
+const files = ["immuneSimulation.js", "ImmuneSimulation.jsx", "SimulationSettings.jsx", "ExperimentPanel.jsx", "index.jsx"];
+const loaded = {
+  "react": React,
+  "@tanstack/react-router": { createFileRoute: () => (options) => ({ options }) }
+};
+const find = (name) => loaded[name] || loaded[name.split("/").pop()];
+
+async function start() {
+  for (const file of files) {
+    const reply = await fetch(file);
+    if (!reply.ok) throw new Error("Missing file: " + file);
+    const code = Babel.transform(await reply.text(), {
+      filename: file, presets: ["react"], plugins: ["transform-modules-commonjs"]
+    }).code;
+    const module = { exports: {} };
+    new Function("require", "module", "exports", "React", code)(find, module, module.exports, React);
+    loaded[file.replace(/\.jsx?$/, "")] = module.exports;
+  }
+  const Home = loaded["index"].Route.options.component;
+  ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Home));
+}
+start().catch((error) => { document.getElementById("root").textContent = error.message; });
+</script>
+</body>
+</html>
